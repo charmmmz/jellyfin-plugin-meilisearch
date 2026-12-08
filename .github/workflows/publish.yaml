@@ -10,6 +10,7 @@ on:
       - '.github/workflows/publish.yaml'
       - '.github/scripts/plugin_release.py'
       - 'src/**'
+      - 'global.json'
       - 'CHANGELOG.md'
 
 permissions:
@@ -67,6 +68,9 @@ jobs:
     concurrency:
       group: meilisearch-plugin-catalog
       cancel-in-progress: false
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -91,7 +95,10 @@ jobs:
             echo "The remote tag no longer points to this build's commit." >&2
             exit 1
           fi
-          git -C release-catalog merge-base --is-ancestor "$GITHUB_SHA" HEAD
+          if ! git -C release-catalog merge-base --is-ancestor "$tag_commit" HEAD; then
+            echo "The tagged commit must be on $CATALOG_BRANCH before publishing." >&2
+            exit 1
+          fi
           python3 .github/scripts/plugin_release.py catalog \
             --archive "artifacts/Meilisearch_${GITHUB_REF_NAME}.zip" \
             --catalog release-catalog/manifest.json \
