@@ -4,7 +4,8 @@
 
 ### Changed
 
-- Publish the fork's plugin package and update the Jellyfin catalog automatically when a matching version tag is pushed. Packages keep manual upgrades as the default.
+- Publish the fork's plugin package and update the Jellyfin catalog automatically when a matching version tag is pushed.
+- Keep automatic updates enabled when installing a new release from the fork's catalog.
 
 ## [1.12.1.10] - 2026-12-09
 

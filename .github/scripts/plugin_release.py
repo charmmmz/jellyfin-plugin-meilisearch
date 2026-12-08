@@ -56,7 +56,7 @@ def build(args):
 
     commit_time = subprocess.check_output(["git", "show", "-s", "--format=%ct", "HEAD"], text=True)
     timestamp = datetime.fromtimestamp(int(commit_time), timezone.utc).isoformat().replace("+00:00", "Z")
-    metadata.update(timestamp=timestamp, changelog=notes, autoUpdate=False)
+    metadata.update(timestamp=timestamp, changelog=notes, autoUpdate=True)
     archive_name = f"Meilisearch_{version}.zip"
     archive = args.output / archive_name
 

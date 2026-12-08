@@ -92,7 +92,7 @@ Set the next four-part version in `src/build.yaml` and move the release notes fr
 
 GitHub Actions builds the ZIP, publishes it in a GitHub Release, verifies the public download, and adds the new version to the `manifest.json` on `codex/multilingual-search-titles`. Branch builds provide a ZIP and a catalog preview as Actions artifacts. Published versions stay available in the catalog.
 
-The fork's packages ship with automatic updates disabled. To upgrade in Jellyfin, open **Dashboard → Plugins → Meilisearch → Revision History**, install the new version, and restart Jellyfin.
+The fork's packages ship with automatic updates enabled. Jellyfin's **Update Plugins** task installs compatible versions from the catalog, and the new version loads on the next Jellyfin restart. For a manual install, open **Dashboard → Plugins → Meilisearch → Revision History**.
 
 ### Index updates
 
