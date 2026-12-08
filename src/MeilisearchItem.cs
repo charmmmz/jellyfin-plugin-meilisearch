@@ -23,5 +23,6 @@ public record MeilisearchItem(
     // Jellyfin's MediaType name, such as "Video" or "Audio".
     string? MediaType,
     // Every folder the item is beneath, its libraries included, so a search can be scoped to a library.
-    string[]? AncestorIds
+    string[]? AncestorIds,
+    string? TmdbId = null
 );

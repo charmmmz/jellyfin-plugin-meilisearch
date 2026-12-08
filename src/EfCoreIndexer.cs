@@ -1,4 +1,7 @@
 using System.Collections.Immutable;
+using MediaBrowser.Controller.Entities.Movies;
+using MediaBrowser.Controller.Entities.TV;
+using MediaBrowser.Model.Entities;
 using Jellyfin.Database.Implementations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -11,6 +14,9 @@ public class EfCoreIndexer(
     ILogger<EfCoreIndexer> logger
 ) : Indexer(clientHolder, logger)
 {
+    private static readonly string MovieType = typeof(Movie).FullName!;
+    private static readonly string SeriesType = typeof(Series).FullName!;
+
     protected override async Task<ImmutableList<MeilisearchItem>> GetItems(
         IReadOnlySet<string> includedTypes, IReadOnlyCollection<Guid>? ids = null)
     {
@@ -74,7 +80,12 @@ public class EfCoreIndexer(
             IsFolder = x.IsFolder,
             Tagline = x.Tagline,
             SortName = x.SortName,
-            MediaType = x.MediaType
+            MediaType = x.MediaType,
+            TmdbId = x.Type == MovieType || x.Type == SeriesType
+                ? x.Provider!.Where(provider => provider.ProviderId == nameof(MetadataProvider.Tmdb))
+                    .Select(provider => provider.ProviderValue)
+                    .FirstOrDefault()
+                : null
         });
 
         var items = ImmutableList.CreateBuilder<MeilisearchItem>();
@@ -109,7 +120,8 @@ public class EfCoreIndexer(
             Tagline: item.Tagline,
             SortName: item.SortName,
             MediaType: item.MediaType,
-            AncestorIds: ancestorIds?.ToArray()
+            AncestorIds: ancestorIds?.ToArray(),
+            TmdbId: item.TmdbId
         );
     }
 
@@ -135,5 +147,6 @@ public class EfCoreIndexer(
         public string? Tagline { get; init; }
         public string? SortName { get; init; }
         public string? MediaType { get; init; }
+        public string? TmdbId { get; init; }
     }
 }

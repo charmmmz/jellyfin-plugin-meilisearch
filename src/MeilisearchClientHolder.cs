@@ -13,9 +13,13 @@ namespace Jellyfin.Plugin.Meilisearch;
 
 public class MeilisearchClientHolder(ILogger<MeilisearchClientHolder> logger, IServerApplicationHost applicationHost)
 {
+    private const string ChineseSearchTitles = "chineseSearchTitles";
+    private const string SeriesSearchTitles = "seriesSearchTitles";
+
     private static readonly string[] SearchableAttributes =
     [
-        "name", "sortName", "artists", "albumArtists", "originalTitle", "productionYear", "seriesName", "genres",
+        "name", "sortName", "artists", "albumArtists", "originalTitle", ChineseSearchTitles, SeriesSearchTitles,
+        "productionYear", "seriesName", "genres",
         "tags", "studios", "overview", "path", "tagline"
     ];
 
@@ -168,7 +172,9 @@ public class MeilisearchClientHolder(ILogger<MeilisearchClientHolder> logger, IS
                 ["communityRating", "criticRating"]
             ),
             await index.UpdateSearchableAttributesAsync(SearchableAttributes),
-            await index.UpdateDisplayedAttributesAsync(SearchableAttributes.Concat(["guid", "type"])),
+            await index.UpdateDisplayedAttributesAsync(
+                SearchableAttributes.Where(attribute => attribute is not (ChineseSearchTitles or SeriesSearchTitles))
+                    .Concat(["guid", "type"])),
             // Set ranking rules to add critic rating
             await index.UpdateRankingRulesAsync(
                 [

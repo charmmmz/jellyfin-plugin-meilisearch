@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Data.Enums;
@@ -70,7 +71,8 @@ public class MeilisearchSearchProvider : IExternalSearchProvider
         var searchPeopleByName = Plugin.Instance?.Configuration.SearchPeopleByNameOnly ?? false;
         var attributesToSearchOn = searchPeopleByName ? ResolveAttributesToSearchOn(includeTypes) : null;
         var limit = query.Limit ?? 50;
-        var matchingStrategy = Plugin.Instance?.Configuration.MatchingStrategy ?? "last";
+        var configuredMatchingStrategy = Plugin.Instance?.Configuration.MatchingStrategy ?? "last";
+        var matchingStrategy = ResolveMatchingStrategy(query.SearchTerm, configuredMatchingStrategy);
 
         IReadOnlyList<(Guid Id, float Score)> results;
 
@@ -120,6 +122,28 @@ public class MeilisearchSearchProvider : IExternalSearchProvider
         }
 
         return list;
+    }
+
+    internal static string ResolveMatchingStrategy(string searchTerm, string configuredStrategy)
+    {
+        var hasHan = false;
+        foreach (var rune in searchTerm.EnumerateRunes())
+        {
+            if (rune.Value is 0x3005 or 0x3007 or 0x303B
+                or (>= 0x3400 and <= 0x4DBF)
+                or (>= 0x4E00 and <= 0x9FFF)
+                or (>= 0xF900 and <= 0xFAFF)
+                or (>= 0x20000 and <= 0x3FFFF))
+            {
+                hasHan = true;
+            }
+            else if (Rune.IsLetter(rune))
+            {
+                return configuredStrategy;
+            }
+        }
+
+        return hasHan ? "all" : configuredStrategy;
     }
 
     private async Task<IReadOnlyList<(Guid Id, float Score)>> SearchInternalAsync(
