@@ -12,7 +12,9 @@ public class PluginRegister : IPluginServiceRegistrator
     {
         serviceCollection.AddSingleton<UpdateMeilisearchIndexTask>();
         serviceCollection.AddSingleton<MeilisearchClientHolder>();
+        serviceCollection.AddSingleton<TmdbTitleCatalog>();
         serviceCollection.AddSingleton<Indexer, EfCoreIndexer>();
+        serviceCollection.AddHostedService<TmdbTitleWorker>();
         serviceCollection.AddHostedService<ItemRemovalQueue>();
         serviceCollection.AddHostedService<ItemUpdateQueue>();
 

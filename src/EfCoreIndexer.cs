@@ -11,7 +11,8 @@ namespace Jellyfin.Plugin.Meilisearch;
 public class EfCoreIndexer(
     IJellyfinDatabaseProvider dbProvider,
     MeilisearchClientHolder clientHolder,
-    ILogger<EfCoreIndexer> logger
+    ILogger<EfCoreIndexer> logger,
+    TmdbTitleCatalog? titles = null
 ) : Indexer(clientHolder, logger)
 {
     private static readonly string MovieType = typeof(Movie).FullName!;
@@ -91,7 +92,8 @@ public class EfCoreIndexer(
         var items = ImmutableList.CreateBuilder<MeilisearchItem>();
         await foreach (var row in rows.AsAsyncEnumerable())
         {
-            items.Add(ToMeilisearchItem(row, ancestors.GetValueOrDefault(row.Id)));
+            var item = ToMeilisearchItem(row, ancestors.GetValueOrDefault(row.Id));
+            items.Add(titles?.Apply(item) ?? item);
         }
 
         return items.ToImmutable();

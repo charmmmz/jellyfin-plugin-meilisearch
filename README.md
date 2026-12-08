@@ -78,6 +78,16 @@ Improved:
 
     ---
 
+### Multilingual search titles
+
+Set `JELLYFIN_MEILI_TMDB_TOKEN_FILE` in Jellyfin to the path of a readable file containing a TMDB API read token or v3 API key. In Docker, mount the token file into the Jellyfin container read-only.
+
+The plugin indexes the original, English and Chinese titles available from TMDB for movies and series, including anime. Cached titles are included on both item updates and a full reindex. New lookups run in the background and add titles to existing search records when ready. Jellyfin's displayed title and NFO files use the usual metadata settings.
+
+If migrating from the separate title worker, set `JELLYFIN_MEILI_TMDB_TITLE_CACHE_SEED` to the path of its read-only `titles.json` cache. On first use, the plugin copies those cached titles into its own cache under Jellyfin's plugin configuration directory. After validating an existing title, a new import and a full reindex, retire the separate worker and its Meilisearch webhook.
+
+### Index updates
+
 Index will update on following events:
 
 - Server start

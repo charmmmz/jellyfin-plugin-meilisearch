@@ -15,10 +15,11 @@ public class MeilisearchClientHolder(ILogger<MeilisearchClientHolder> logger, IS
 {
     private const string ChineseSearchTitles = "chineseSearchTitles";
     private const string SeriesSearchTitles = "seriesSearchTitles";
+    private const string LocalizedSearchTitles = "localizedSearchTitles";
 
     private static readonly string[] SearchableAttributes =
     [
-        "name", "sortName", "artists", "albumArtists", "originalTitle", ChineseSearchTitles, SeriesSearchTitles,
+        "name", "sortName", "artists", "albumArtists", "originalTitle", LocalizedSearchTitles, ChineseSearchTitles, SeriesSearchTitles,
         "productionYear", "seriesName", "genres",
         "tags", "studios", "overview", "path", "tagline"
     ];
@@ -173,7 +174,7 @@ public class MeilisearchClientHolder(ILogger<MeilisearchClientHolder> logger, IS
             ),
             await index.UpdateSearchableAttributesAsync(SearchableAttributes),
             await index.UpdateDisplayedAttributesAsync(
-                SearchableAttributes.Where(attribute => attribute is not (ChineseSearchTitles or SeriesSearchTitles))
+                SearchableAttributes.Where(attribute => attribute is not (ChineseSearchTitles or SeriesSearchTitles or LocalizedSearchTitles))
                     .Concat(["guid", "type"])),
             // Set ranking rules to add critic rating
             await index.UpdateRankingRulesAsync(

@@ -24,5 +24,6 @@ public record MeilisearchItem(
     string? MediaType,
     // Every folder the item is beneath, its libraries included, so a search can be scoped to a library.
     string[]? AncestorIds,
-    string? TmdbId = null
+    string? TmdbId = null,
+    string[]? LocalizedSearchTitles = null
 );

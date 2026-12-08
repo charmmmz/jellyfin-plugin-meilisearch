@@ -83,7 +83,11 @@ public abstract class Indexer(MeilisearchClientHolder clientHolder, ILogger<Inde
     /// reindex is running are applied again once it has written its documents.
     /// </summary>
     /// <returns>The number of documents sent to Meilisearch.</returns>
-    public async Task<int> Update(IReadOnlyCollection<Guid> ids)
+    public Task<int> Update(IReadOnlyCollection<Guid> ids) => Update(ids, waitForIndex: false);
+
+    internal Task<int> UpdateSearchTitles(IReadOnlyCollection<Guid> ids) => Update(ids, waitForIndex: true);
+
+    private async Task<int> Update(IReadOnlyCollection<Guid> ids, bool waitForIndex)
     {
         if (ids.Count == 0)
         {
@@ -95,25 +99,39 @@ public abstract class Indexer(MeilisearchClientHolder clientHolder, ILogger<Inde
             _updatedDuringReindex?.UnionWith(ids);
         }
 
-        return await RunChange(async (client, index) =>
+        var (taskClient, submittedTasks, count) = await RunChange(async (client, index) =>
         {
+            var tasks = new List<TaskInfo>();
             var items = await GetItems(TypeHelper.TypeFullNames, ids);
             if (items.Count > 0)
             {
                 // Queued, not awaited: Meilisearch applies tasks in order, which is all a later removal needs.
                 // The tasks are checked in the background, so a failed one is still logged.
-                var tasks = await index.AddDocumentsInBatchesAsync(items, batchSize: BatchSize, primaryKey: "guid");
-                _ = LogFailedTasks(client, tasks, items.Count);
+                tasks.AddRange(await index.AddDocumentsInBatchesAsync(items, batchSize: BatchSize, primaryKey: "guid"));
             }
 
             var notIndexed = NotIndexed(ids, items);
             if (notIndexed.Length > 0)
             {
-                _ = LogFailedTasks(client, [await index.DeleteDocumentsAsync(notIndexed)], notIndexed.Length);
+                tasks.Add(await index.DeleteDocumentsAsync(notIndexed));
             }
 
-            return items.Count;
+            return (client, tasks, items.Count);
         });
+
+        if (waitForIndex)
+        {
+            foreach (var task in submittedTasks)
+            {
+                await WaitForTask(taskClient, task);
+            }
+        }
+        else
+        {
+            _ = LogFailedTasks(taskClient, submittedTasks, ids.Count);
+        }
+
+        return count;
     }
 
     /// <summary>
