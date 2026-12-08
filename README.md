@@ -86,6 +86,14 @@ The plugin indexes the original, English and Chinese titles available from TMDB 
 
 If migrating from the separate title worker, set `JELLYFIN_MEILI_TMDB_TITLE_CACHE_SEED` to the path of its read-only `titles.json` cache. On first use, the plugin copies those cached titles into its own cache under Jellyfin's plugin configuration directory. After validating an existing title, a new import and a full reindex, retire the separate worker and its Meilisearch webhook.
 
+### Publishing this fork
+
+Set the next four-part version in `src/build.yaml` and move the release notes from `Unreleased` into that version's section in `CHANGELOG.md`. Push the commit to `codex/multilingual-search-titles` and confirm the package build passes. Tag that commit with the exact version from `src/build.yaml`, such as `1.12.1.11`, and push the tag to the fork.
+
+GitHub Actions builds the ZIP, publishes it in a GitHub Release, verifies the public download, and adds the new version to the `manifest.json` on `codex/multilingual-search-titles`. Branch builds provide a ZIP and a catalog preview as Actions artifacts. Published versions stay available in the catalog.
+
+The fork's packages ship with automatic updates disabled. To upgrade in Jellyfin, open **Dashboard → Plugins → Meilisearch → Revision History**, install the new version, and restart Jellyfin.
+
 ### Index updates
 
 Index will update on following events:
