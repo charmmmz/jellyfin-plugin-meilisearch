@@ -1,0 +1,21 @@
+[
+  {
+    "category": "General",
+    "description": "Search Jellyfin with Meilisearch and enrich movie and series titles using TMDB translations.",
+    "guid": "974395db-b31d-46a2-bc86-ef9aa5ac04dd",
+    "name": "Meilisearch",
+    "overview": "Meilisearch and TMDB title search for Jellyfin",
+    "owner": "charmmmz",
+    "imageUrl": "https://raw.githubusercontent.com/meilisearch/meilisearch/refs/heads/main/assets/meilisearch-logo-dark.svg",
+    "versions": [
+      {
+        "version": "1.12.1.10",
+        "changelog": "### Added\n\n- Index TMDB movie IDs so a translation service can add Chinese search titles to each movie without editing its Jellyfin metadata.\n- Index original, English, and Chinese TMDB titles for TV series and anime, including newly added series.\n- Fetch multilingual TMDB titles in the Jellyfin plugin for movies, TV series and anime. Existing title-worker caches can seed the plugin's cache during migration.\n- Install and manually upgrade the fork through its Jellyfin plugin catalog.\n\n### Fixed\n\n- Match every term in Chinese title searches so unrelated titles sharing only the first part of the query are excluded.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/charmmmz/jellyfin-plugin-meilisearch/releases/download/1.12.1.10/Meilisearch_1.12.1.10.zip",
+        "checksum": "68edef5ca4d2ec867746feb75297e771",
+        "timestamp": "2026-12-08T17:02:57Z"
+      }
+    ]
+  }
+]

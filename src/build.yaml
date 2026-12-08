@@ -1,16 +1,15 @@
 ---
 name: "Meilisearch"
 guid: "974395db-b31d-46a2-bc86-ef9aa5ac04dd"
-version: "0.0.0.0"
+version: "1.12.1.10"
 targetAbi: "12.0.0.0"
 framework: "net10.0"
-overview: "A Meilisearch Plugin for Jellyfin"
+overview: "Meilisearch and TMDB title search for Jellyfin"
 imageUrl: https://raw.githubusercontent.com/meilisearch/meilisearch/refs/heads/main/assets/meilisearch-logo-dark.svg
 description: >
-  This is a plugin that try to use Meilisearch to speedup the search of jellyfin.
-  Inspired by Jellysearch
+  Search Jellyfin with Meilisearch and enrich movie and series titles using TMDB translations.
 category: "General"
-owner: "a.sac."
+owner: "charmmmz"
 artifacts:
   - "Jellyfin.Plugin.Meilisearch.dll"
   - "Jellyfin.Plugin.Meilisearch.pdb"

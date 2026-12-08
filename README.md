@@ -40,7 +40,7 @@ Improved:
     - In Jellyfin:
         1. Add the plugin Repository:
             ```
-            https://raw.githubusercontent.com/arnesacnussem/jellyfin-plugin-meilisearch/refs/heads/master/manifest.json
+            https://raw.githubusercontent.com/charmmmz/jellyfin-plugin-meilisearch/refs/heads/codex/multilingual-search-titles/manifest.json
             ```
         2. Install the Meilisearch plugin
         3. Restart Jellyfin Server
